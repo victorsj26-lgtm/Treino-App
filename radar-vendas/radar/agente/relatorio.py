@@ -99,7 +99,7 @@ def gerar_html(cfg: Config, banco: Banco, destino: Path) -> Path:
 
     def linhas_tarefas() -> str:
         return "\n".join(
-            f"<details><summary><b>[{_e(t['tipo'])}]</b> {_e(t['titulo'])}</summary>"
+            f"<details><summary><small>#{t['id']}</small> <b>[{_e(t['tipo'])}]</b> {_e(t['titulo'])}</summary>"
             f"<pre>{_e(t['detalhe'])}</pre></details>" for t in tarefas
         ) or "<p>Nenhuma tarefa pendente.</p>"
 
@@ -109,6 +109,8 @@ def gerar_html(cfg: Config, banco: Banco, destino: Path) -> Path:
             f"<td class=n>{_e(p['lucro'])}</td><td>{_e(p['status'])}</td></tr>" for p in pedidos
         ) or "<tr><td colspan=5>Sem vendas nos últimos 7 dias</td></tr>"
 
+    if cfg.get("demo"):
+        m["alertas"].insert(0, "DEMONSTRAÇÃO: todos os números desta página são simulados e fictícios.")
     alertas = "".join(f'<div class="alerta">{_e(a)}</div>' for a in m["alertas"])
     corpo = f"""<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Radar Vendas</title>

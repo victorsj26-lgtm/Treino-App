@@ -82,7 +82,7 @@ def parse_reddit(dados: dict, sub: str) -> list[Sinal]:
 
 class Coletor:
     def __init__(self, http: ClienteHTTP | None = None):
-        self.http = http or ClienteHTTP()
+        self.http = http or ClienteHTTP(tentativas=2)
 
     def google_trends(self, paises: list[str]) -> list[Sinal]:
         saida: list[Sinal] = []

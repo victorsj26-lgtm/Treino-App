@@ -63,6 +63,11 @@ def carregar(caminho: Path) -> list[dict]:
     return produtos
 
 
+def nome_curto(nome: str, n: int = 3) -> str:
+    palavras = [p for p in nome.split() if p.lower() not in ("de", "da", "do", "para", "com")]
+    return " ".join(palavras[:n])
+
+
 def gerar_kits(produtos: list[dict], desconto: float = 0.0) -> list[dict]:
     """Combina itens do mesmo 'grupo' em kits de 2 e 3 unidades distintas.
     Kit = anúncio diferente do que todo mundo vende, ticket maior e menos guerra de preço."""
@@ -74,13 +79,13 @@ def gerar_kits(produtos: list[dict], desconto: float = 0.0) -> list[dict]:
     for grupo, itens in por_grupo.items():
         for n in (2, 3):
             for combo in combinations(itens, n):
-                nomes = " + ".join(i["nome"] for i in combo)
+                nomes = " + ".join(nome_curto(i["nome"]) for i in combo)
                 kit = {
                     "sku": "KIT-" + "-".join(i["sku"] for i in combo),
                     "ativo": "1",
                     "nome": f"Kit {nomes}",
                     "marca": combo[0].get("marca", ""),
-                    "modelo": "Kit",
+                    "modelo": "",
                     "destaque": "",
                     "resumo": f"Kit com {n} itens: {nomes}",
                     "uso": " / ".join(i.get("uso", "") for i in combo if i.get("uso")),
@@ -104,6 +109,7 @@ def gerar_kits(produtos: list[dict], desconto: float = 0.0) -> list[dict]:
                     "termo_mercado": "kit " + combo[0].get("termo_mercado", combo[0]["nome"]),
                     "grupo": grupo,
                     "eh_kit": True,
+                    "componentes": [i["sku"] for i in combo],
                 }
                 kits.append(kit)
     return kits

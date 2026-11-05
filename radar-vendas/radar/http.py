@@ -46,6 +46,8 @@ class ClienteHTTP:
             except requests.RequestException as e:  # rede
                 ultimo_erro = e
                 log.warning("Falha de rede (%s/%s) %s: %s", tentativa, self.tentativas, url, e)
+                if tentativa >= 2:  # rede caída: não adianta insistir; a rotina tenta no próximo ciclo
+                    break
             else:
                 if resp.status_code == 429 or resp.status_code >= 500:
                     espera = float(resp.headers.get("Retry-After", atraso))

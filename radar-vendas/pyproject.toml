@@ -1,0 +1,18 @@
+[project]
+name = "radar-vendas"
+version = "1.0.0"
+description = "Agente autônomo de pesquisa de mercado e vendas para Mercado Livre e Shopee"
+requires-python = ">=3.10"
+dependencies = ["requests>=2.31", "PyYAML>=6.0", "anthropic>=2.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+radar = "radar.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["radar*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

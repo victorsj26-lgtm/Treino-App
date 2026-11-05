@@ -36,12 +36,12 @@ ESQUEMA = {
 # Respostas seguras sem IA para perguntas muito comuns.
 REGRAS = [
     (re.compile(r"\b(tem|possui|há|ha) (em )?estoque|\bdispon[ií]vel\b|ainda tem", re.I),
-     "Olá! Sim, temos disponível. Pode comprar pelo anúncio que enviamos rapidamente. Agradecemos o contato!"),
+     "Sim, temos disponível, pode comprar pelo anúncio."),
     (re.compile(r"nota fiscal|\bnf\b|nfe", re.I),
-     "Olá! Sim, emitimos nota fiscal em todas as vendas. Agradecemos o contato!"),
+     "Emitimos nota fiscal em todas as vendas."),
     (re.compile(r"\b(quando|qual dia|prazo).*(chega|entrega|envi)", re.I),
-     "Olá! Postamos em até 1 dia útil após a confirmação do pagamento. O prazo de entrega para o seu CEP "
-     "aparece no anúncio, antes de finalizar a compra. Agradecemos o contato!"),
+     "Postamos em até 1 dia útil após a confirmação do pagamento; o prazo para o seu CEP aparece no "
+     "anúncio antes de finalizar a compra."),
 ]
 
 ESCALAR_SEMPRE = re.compile(r"whats|telefone|zap|e-?mail|instagram|desconto|mais barato|"
@@ -52,9 +52,11 @@ def responder(ia: IA, pergunta: str, produto: dict | None, confianca_minima: flo
     if ESCALAR_SEMPRE.search(pergunta):
         return {"resposta": "", "escalar": True, "motivo": "Assunto sensível (contato/desconto/reclamação)",
                 "confianca": 0.0}
-    for rx, resposta in REGRAS:
-        if rx.search(pergunta):
-            return {"resposta": resposta, "escalar": False, "motivo": "regra", "confianca": 0.9}
+    partes = [resposta for rx, resposta in REGRAS if rx.search(pergunta)]
+    # Só responde por regra se a pergunta for curta (não tem outra dúvida escondida)
+    if partes and len(pergunta) <= 90:
+        return {"resposta": "Olá! " + " ".join(partes) + " Agradecemos o contato!", "escalar": False,
+                "motivo": "regra", "confianca": 0.9}
     if not produto:
         return {"resposta": "", "escalar": True, "motivo": "Produto não encontrado no catálogo", "confianca": 0.0}
     dados = "\n".join(f"- {k}: {v}" for k, v in produto.items()

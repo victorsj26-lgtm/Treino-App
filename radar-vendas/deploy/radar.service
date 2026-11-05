@@ -1,0 +1,20 @@
+# systemd (Linux / VM gratuita). Ajuste User e caminhos e copie para
+# /etc/systemd/system/radar.service ; depois:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now radar
+#   journalctl -u radar -f
+[Unit]
+Description=Radar Vendas - agente de marketplace
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=victor
+WorkingDirectory=/home/victor/radar-vendas
+Environment=RADAR_HOME=/home/victor/radar-vendas
+ExecStart=/home/victor/radar-vendas/.venv/bin/python -m radar auto
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

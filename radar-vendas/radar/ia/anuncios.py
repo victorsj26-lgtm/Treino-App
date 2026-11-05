@@ -44,13 +44,13 @@ PROIBIDOS = re.compile(r"(frete gr[aá]tis|promo[cç][aã]o|barato|oferta|imperd
 def limpar_titulo(titulo: str, limite: int) -> str:
     t = PROIBIDOS.sub("", titulo)
     t = re.sub(r"[^\w\sà-úÀ-Ú\-/,.+]", " ", t)
-    t = re.sub(r"\s+", " ", t).strip(" -,")
+    t = re.sub(r"\s+", " ", t).strip(" -,+")
     if t.isupper():
         t = t.title()
     if len(t) <= limite:
         return t
     corte = t[:limite].rsplit(" ", 1)[0]
-    return corte.strip(" -,")
+    return corte.strip(" -,+")
 
 
 def limpar_descricao(texto: str) -> str:
@@ -72,6 +72,8 @@ def template(produto: dict, limite_ml: int, limite_shopee: int, palavras: list[s
     """Gerador sem IA: estruturado, honesto e dentro das regras dos marketplaces."""
     nome = produto["nome"]
     marca = produto.get("marca") or ""
+    if marca.lower() in ("genérica", "generica", "sem marca", "nobrand"):
+        marca = ""
     modelo = produto.get("modelo") or ""
     destaque = produto.get("destaque") or ""
     base = " ".join(x for x in [nome, marca, modelo, destaque] if x)
