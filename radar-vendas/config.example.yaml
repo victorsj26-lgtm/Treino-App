@@ -1,0 +1,141 @@
+# =====================================================================
+# RADAR VENDAS - configuração
+# Copie para config.yaml e ajuste. Tudo que tiver "CONFERIR" muda com
+# frequência (tarifas de marketplace) e deve ser checado na fonte oficial.
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Meta
+# ---------------------------------------------------------------------
+meta:
+  lucro_semanal: 1000.00        # R$ de LUCRO LÍQUIDO por semana (não faturamento)
+  regime_tributario: mei        # mei | simples
+  das_mensal: 81.05             # CONFERIR: valor do DAS-MEI do ano vigente (comércio)
+  aliquota_simples: 0.04        # usado só se regime = simples (Anexo I, 1ª faixa) CONFERIR
+  limite_faturamento_anual: 81000.00  # CONFERIR limite MEI vigente
+
+# ---------------------------------------------------------------------
+# Autonomia do agente
+#   observar  -> só pesquisa e gera relatório
+#   sugerir   -> pesquisa, cria rascunhos de anúncio, NÃO publica, NÃO responde
+#   operar    -> publica anúncios do catálogo, responde perguntas, ajusta preço
+# Comece em "sugerir" na primeira semana, depois mude para "operar".
+# ---------------------------------------------------------------------
+autonomia: sugerir
+
+limites:
+  max_publicacoes_por_dia: 10
+  max_variacao_preco_dia: 0.10      # nunca muda preço mais que 10% ao dia
+  margem_minima: 0.15               # piso de margem líquida sobre o preço
+  lucro_minimo_por_venda: 8.00      # R$ - abaixo disso o produto é descartado
+  confianca_minima_resposta: 0.75   # abaixo disso a pergunta vai pra você
+
+# ---------------------------------------------------------------------
+# Marketplaces
+# ---------------------------------------------------------------------
+mercadolivre:
+  ativo: true
+  site_id: MLB
+  tipo_anuncio: gold_special        # gold_special = Clássico | gold_pro = Premium
+  titulo_max: 60
+  redirect_uri: https://localhost/callback
+  usar_pkce: false
+  # Tarifas de fallback (quando a API /listing_prices não estiver acessível).
+  # CONFERIR em https://www.mercadolivre.com.br/landing/custos-de-venda
+  tarifas:
+    comissao_classico: 0.13         # varia 10%-14% por categoria
+    comissao_premium: 0.18          # varia 15%-19% por categoria
+    limite_custo_fixo: 79.00        # abaixo disso há custo por unidade
+    custo_fixo_abaixo_limite: 6.75  # desde 03/2026 varia por peso/medida (≈5,65-8,75)
+    frete_vendedor_acima_limite: 22.00  # estimativa do frete grátis pago pelo vendedor. CONFERIR
+
+shopee:
+  ativo: false                      # exige app aprovado no Shopee Open Platform
+  ambiente: producao                # producao | teste
+  titulo_max: 120
+  vendedor_cpf: true
+  # CONFERIR na Central do Vendedor. Estrutura vigente desde 03/2026 (fontes
+  # secundárias divergem nos valores fixos para CPF e itens até R$79,99).
+  tarifas:
+    faixas:
+      - {ate: 79.99,  comissao: 0.20, fixo: 4.50}
+      - {ate: 99.99,  comissao: 0.14, fixo: 16.00}
+      - {ate: 199.99, comissao: 0.14, fixo: 20.00}
+      - {ate: 999999, comissao: 0.14, fixo: 26.00}
+    adicional_cpf: 3.00             # CONFERIR se aplica ao seu volume de pedidos
+
+# ---------------------------------------------------------------------
+# Pesquisa de mercado
+# ---------------------------------------------------------------------
+pesquisa:
+  paises_google_trends: [BR, US, GB, MX, PT]
+  subreddits:
+    - shutupandtakemymoney
+    - BuyItForLife
+    - gadgets
+    - HomeImprovement
+    - electricians
+    - organization
+    - CleaningTips
+  # Nichos semente: palavras que o agente sempre monitora.
+  # Pré-carregado com o nicho de material elétrico/ferramentas (sua vantagem técnica).
+  nichos_semente:
+    - organizador de cabos
+    - alicate amperímetro
+    - multímetro digital
+    - testador de tomada
+    - fita isolante
+    - abraçadeira nylon
+    - canaleta adesiva
+    - luminária led sensor presença
+    - sensor de presença
+    - kit chave de fenda isolada
+    - etiquetadora
+    - lanterna recarregável
+    - organizador gaveta
+    - suporte parede
+  max_termos_por_ciclo: 40
+  resultados_por_busca: 50
+
+# Pesos do score de oportunidade (0-100). Ajuste à vontade.
+score:
+  peso_demanda: 0.30
+  peso_tendencia: 0.20
+  peso_concorrencia: 0.20
+  peso_margem: 0.20
+  peso_ticket: 0.10
+  ticket_ideal_min: 40.00
+  ticket_ideal_max: 200.00
+
+# ---------------------------------------------------------------------
+# IA (opcional). Sem chave, o agente usa modelos de texto fixos.
+# ---------------------------------------------------------------------
+ia:
+  ativo: true
+  modelo: claude-opus-5-5          # troque para claude-haiku-5-5 para reduzir custo
+  esforco: low                      # low | medium | high
+  max_tokens: 4000
+
+# ---------------------------------------------------------------------
+# Agendamento (minutos) do modo "radar auto"
+# ---------------------------------------------------------------------
+agenda:
+  pesquisa: 360
+  catalogo: 360
+  publicacao: 360
+  perguntas: 5
+  pedidos: 10
+  precos: 720
+  sourcing: 1440
+  relatorio: 1440
+
+notificacoes:
+  telegram: true                    # precisa TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID no .env
+  arquivo_log: dados/radar.log
+
+caminhos:
+  banco: dados/radar.db
+  catalogo: catalogo.csv
+  fornecedores: fornecedores.csv
+  relatorios: dados/relatorios
+  rascunhos: dados/rascunhos

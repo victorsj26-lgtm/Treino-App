@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+radar-vendas/dados/
+radar-vendas/.env
+radar-vendas/config.yaml
+radar-vendas/catalogo.csv
+.pytest_cache/
